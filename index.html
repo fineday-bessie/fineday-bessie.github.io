@@ -370,21 +370,29 @@ dialog button{border:1px solid #c9cbd0;border-radius:12px}
 
 <style>
 .bessie-card .english{
- font-size:26cqw;letter-spacing:-.05em;transform:scaleY(1.49);
- text-transform:uppercase;
+ left:50%;font-size:29.5cqw;letter-spacing:-.05em;
+ transform:translateX(-50%) scale(var(--name-width,1),var(--name-height,1.4));transform-origin:center top;
+ padding-inline-end:.08em;text-transform:uppercase;
 }
 .bessie-card #photo{left:29%;bottom:-1%;width:auto;height:86%}
 .bessie-card .foot{left:37%;width:38%;bottom:-.6%}
 @media(max-height:630px) and (min-width:400px){
- .bessie-card .english{transform:scaleY(1.18)}
+ .bessie-card .english{--name-height:1.12}
 }
 @media(max-height:533px){
- .bessie-card .english{font-size:18cqw;transform:scaleY(1.12)}
+ .bessie-card .english{font-size:min(29.5cqw,21svh);--name-height:1.12}
  .bessie-card #photo{left:auto;right:12%;height:90%}
  .bessie-card .foot{left:48%;width:44%}
 }
 @media(max-height:370px){
- .bessie-card .english{font-size:14.2cqw;transform:none}
+ .bessie-card .english{font-size:min(29.5cqw,20svh);--name-height:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bessie-card .english{animation-name:bessie-name-in}
+ @keyframes bessie-name-in{
+  from{opacity:0;clip-path:inset(0 0 100%)}
+  to{opacity:1;clip-path:inset(0)}
+ }
 }
 </style>
 </head>
@@ -566,6 +574,19 @@ document.title = cardName;
 put("name", CONFIG.name);
 put("english", CONFIG.englishName);
 byId("english").dataset.type = CONFIG.englishName;
+const nameplate = byId("english");
+const nameplateHero = nameplate.parentElement;
+function fitNameplate(){
+  const width = nameplate.offsetWidth;
+  if(width) nameplate.style.setProperty("--name-width", Math.min(1, nameplateHero.clientWidth * .995 / width));
+}
+fitNameplate();
+if("ResizeObserver" in window){
+  const nameObserver = new ResizeObserver(fitNameplate);
+  nameObserver.observe(nameplateHero);
+  nameObserver.observe(nameplate);
+}
+
 put("role", CONFIG.title);
 put("role-en", CONFIG.secondTitle);
 put("hello", CONFIG.headline);
